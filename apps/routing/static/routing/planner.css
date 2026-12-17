@@ -1,0 +1,50 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #193631;
+  background: #f7f8f4;
+  --ink: #114f47;
+  --line: #c9d2c8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header {
+  height: 3.75rem; display: flex; gap: 1.4rem; align-items: center;
+  padding: 0 1.6rem; background: #163d35; color: #ebf2e9;
+}
+.wordmark { font-size: 1.5rem; font-weight: 750; letter-spacing: -.05em; }
+main { display: grid; grid-template-columns: minmax(20rem, 25rem) 1fr; height: calc(100dvh - 3.75rem); }
+aside { padding: 1.6rem; overflow: auto; }
+h1 { font-size: 2rem; margin: 0 0 1.5rem; letter-spacing: -.045em; }
+h2 { font-size: 1.15rem; margin: 1.25rem 0 .6rem; }
+label, legend { font-size: .87rem; font-weight: 600; display: block; }
+input, select, button { font: inherit; }
+input, select {
+  width: 100%; padding: .65rem; margin: .3rem 0 .9rem;
+  border: 1px solid #9baea3; background: white; border-radius: .35rem; color: inherit;
+}
+fieldset { margin: .25rem 0 1rem; border: 0; padding: .7rem 0 0; border-top: 1px solid var(--line); }
+legend { padding: 0 .45rem 0 0; }
+.vehicle { display: grid; gap: .5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vehicle label { font-weight: 500; }
+.vehicle input { margin-bottom: 0; }
+button { cursor: pointer; }
+.submit { width: 100%; border: 0; border-radius: .35rem; padding: .8rem; background: var(--ink); color: white; font-weight: 650; }
+:focus-visible { outline: 3px solid #d99b16; outline-offset: 2px; }
+#map { min-width: 0; background: #e2eae1; }
+#status { font-size: .9rem; }
+#status[data-error="true"] { color: #942e19; }
+dl { display: grid; gap: .35rem .7rem; grid-template-columns: 1fr auto; }
+dd { margin: 0; font-variant-numeric: tabular-nums; }
+#stops { padding-left: 1.7rem; }
+#stops button { border: 0; background: transparent; text-decoration: underline; color: var(--ink); padding: .35rem; text-align: left; }
+#details:not(:empty) { border-top: 1px solid var(--line); padding-top: .75rem; font-size: .9rem; }
+.fuel-pin {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; cursor: pointer;
+  background: var(--ink); color: white; font-weight: bold;
+  border-radius: 50%; border: 2px solid white; box-shadow: 0 1px 4px #37524999;
+}
+@media (max-width: 700px) {
+  main { display: flex; flex-direction: column; height: auto; }
+  aside { padding: 1.1rem; }
+  #map { height: 60vh; min-height: 20rem; }
+}

@@ -1,0 +1,62 @@
+x-database: &database
+  POSTGRES_DB: ${POSTGRES_DB:-spotter}
+  POSTGRES_USER: ${POSTGRES_USER:-spotter}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+
+x-django: &django
+  <<: *database
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
+  DEBUG: "false"
+  AWS_LOCATION_REGION: ${AWS_LOCATION_REGION:-us-east-1}
+  AWS_LOCATION_TIMEOUT_SECONDS: ${AWS_LOCATION_TIMEOUT_SECONDS:-10}
+
+services:
+  db:
+    image: postgis/postgis:17-3.7
+    platform: linux/amd64
+    environment: *database
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  migrate:
+    environment: *django
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  stations:
+    profiles: [admin]
+    environment:
+      <<: *django
+      AWS_LOCATION_SERVER_KEY: ${AWS_LOCATION_SERVER_KEY:-}
+      AWS_LOCATION_MAX_REQUESTS: ${AWS_LOCATION_MAX_REQUESTS:-2500}
+    volumes:
+      - ./data:/app/data:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    environment:
+      <<: *django
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      AWS_LOCATION_SERVER_KEY: ${AWS_LOCATION_SERVER_KEY:-}
+      AWS_LOCATION_BROWSER_KEY: ${AWS_LOCATION_BROWSER_KEY:-}
+      STATION_SEARCH_RADIUS_METERS: ${STATION_SEARCH_RADIUS_METERS:-1609.344}
+      ROUTING_SAFETY_BUFFER_MILES: ${ROUTING_SAFETY_BUFFER_MILES:-10}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:

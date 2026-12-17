@@ -1,0 +1,38 @@
+services:
+  db:
+    restart: unless-stopped
+    environment:
+      WEB_DB_PASSWORD: ${WEB_DB_PASSWORD:?Set WEB_DB_PASSWORD}
+    volumes:
+      - ./docker/20_web_role.sql:/docker-entrypoint-initdb.d/20_web_role.sql:ro
+
+  migrate:
+    image: ${APP_IMAGE:?Set APP_IMAGE to the ECR release digest}
+
+  stations:
+    image: ${APP_IMAGE:?Set APP_IMAGE to the ECR release digest}
+
+  api:
+    image: ${APP_IMAGE:?Set APP_IMAGE to the ECR release digest}
+    restart: unless-stopped
+    environment:
+      ALLOWED_HOSTS: ${DOMAIN:?Set DOMAIN}
+      POSTGRES_USER: spotter_web
+      POSTGRES_PASSWORD: ${WEB_DB_PASSWORD:?Set WEB_DB_PASSWORD}
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    command: ["caddy", "reverse-proxy", "--from", "${DOMAIN:?Set DOMAIN}", "--to", "api:8000"]
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,24 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local configuration and private data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.csv
+*.sqlite3
+data/
+pgdata/
+staticfiles/
+.pytest_cache/
+.ruff_cache/

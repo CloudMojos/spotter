@@ -1,0 +1,47 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuel route planner · Spotter</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="{% static 'routing/planner.css' %}">
+  <script defer src="{% static 'routing/planner.js' %}"></script>
+</head>
+<body>
+<header><span class="wordmark">Spotter</span><span>Fuel route planner</span></header>
+<main>
+  <aside>
+    <h1>Plan a drive</h1>
+    <form id="planner" action="{% url 'routing:optimize' %}">
+      {% csrf_token %}
+      <label for="origin">Origin</label>
+      <input id="origin" name="origin" placeholder="US address or latitude, longitude" required maxlength="{{ endpoint_maxlength }}">
+      <label for="destination">Destination</label>
+      <input id="destination" name="destination" placeholder="US address or latitude, longitude" required maxlength="{{ endpoint_maxlength }}">
+      <fieldset>
+        <legend>Vehicle</legend>
+        <div class="vehicle">
+          <label>US mpg<input name="mpg" type="number" step="any" min="0" value="10" required></label>
+          <label>Tank (US gal)<input name="tank_capacity_gallons" type="number" step="any" min="0" value="50" required></label>
+          <label>Start (US gal)<input name="starting_fuel_gallons" type="number" step="any" min="0" max="50" placeholder="50 (full)"></label>
+        </div>
+      </fieldset>
+      <button class="submit" type="submit">Plan route</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="itinerary" hidden aria-label="Fuel itinerary">
+      <h2>Trip totals</h2>
+      <p id="endpoints"></p>
+      <dl id="totals"></dl>
+      <h2 id="stop-heading">Fuel stops</h2>
+      <ol id="stops"></ol>
+      <div id="details" role="region" aria-label="Selected fuel stop" aria-live="polite"></div>
+    </section>
+  </aside>
+  <section id="map" aria-label="Route map"></section>
+</main>
+{{ map_config|json_script:"amazon-map-config" }}
+</body>
+</html>

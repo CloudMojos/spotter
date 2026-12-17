@@ -1,0 +1,16 @@
+.git
+.venv
+.env*
+**/*.pem
+**/*.key
+**/*.csv
+**/*.sqlite3
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/staticfiles
+data
+pgdata
+build
+dist
